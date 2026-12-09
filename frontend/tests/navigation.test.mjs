@@ -110,7 +110,7 @@ test('technician sidebar contains only personal work and forbidden hashes do not
     return response;
   }});
   assert.deepEqual([...document.querySelectorAll('aside nav button')].map(e=>e.textContent),
-    ['Acasă','Operațiuni la sol','Documente','Sarcinile mele','Echipă']);
+    ['Acasă','Operațiuni la sol','Acțiuni în teren','Documente','Sarcinile mele','Echipă']);
   assert.equal(heading(),'Documente');
   assert.ok(!paths.includes('/api/audit'));
   await click(find('aside button','Sarcinile mele'));
