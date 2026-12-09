@@ -5,6 +5,8 @@ import {
   CalendarClock,
   Building2,
   Download,
+  BellRing,
+  Files,
 } from "lucide-react";
 import { api, download } from "@/services/api-client";
 import {
@@ -15,7 +17,9 @@ import {
   Empty,
 } from "@/components/ui";
 import { date, money } from "@/utils/format";
+import { readableText } from "@/utils/text";
 import type { DocumentRecord } from "@/types";
+import { ContractRenewals } from "./ContractRenewals";
 export function ContractsPage({
   onOpen,
   revision,
@@ -31,6 +35,7 @@ export function ContractsPage({
     [query, setQuery] = useState(""),
     [filter, setFilter] = useState(initialFilter || "all"),
     [error, setError] = useState("");
+  const [view, setView] = useState("register");
   useEffect(() => {
     setFilter(initialFilter || "all");
   }, [initialFilter]);
@@ -41,7 +46,7 @@ export function ContractsPage({
   }, [revision]);
   const filtered = (data || []).filter(
     (d) =>
-      `${d.title} ${d.supplier} ${d.number}`
+      readableText(`${d.title} ${d.supplier || ""} ${d.number}`)
         .toLocaleLowerCase("ro")
         .includes(query.toLocaleLowerCase("ro")) &&
       (filter === "all" ||
@@ -80,6 +85,13 @@ export function ContractsPage({
           Exportă registrul
         </button>
       </div>
+      <nav className="contract-view-tabs" aria-label="Vizualizare contracte">
+        <button className={view === "register" ? "active" : ""} aria-current={view === "register" ? "page" : undefined}
+          onClick={() => setView("register")}><Files size={16} /> Registru</button>
+        <button className={view === "renewals" ? "active" : ""} aria-current={view === "renewals" ? "page" : undefined}
+          onClick={() => setView("renewals")}><BellRing size={16} /> Reînnoiri</button>
+      </nav>
+      {view === "renewals" ? <ContractRenewals onOpen={onOpen} revision={revision} notify={notify} /> : <>
       <div className="contract-summary">
         <button
           className={filter === "all" ? "selected" : ""}
@@ -173,10 +185,10 @@ export function ContractsPage({
                       >
                         <FileIcon category="Contract" />
                         <span>
-                          <strong>{d.title}</strong>
+                          <strong>{readableText(d.title)}</strong>
                           <small>
                             <Building2 size={12} />
-                            {d.supplier || d.number}
+                            {readableText(d.supplier || d.number)}
                           </small>
                         </span>
                       </button>
@@ -207,7 +219,7 @@ export function ContractsPage({
                     <td>
                       <button
                         className="row-open"
-                        aria-label={`Deschide ${d.title}`}
+                        aria-label={`Deschide ${readableText(d.title)}`}
                         onClick={() => onOpen(d.id)}
                       >
                         <ArrowUpRight size={17} />
@@ -220,6 +232,7 @@ export function ContractsPage({
           </div>
         )}
       </div>
+      </>}
     </>
   );
 }

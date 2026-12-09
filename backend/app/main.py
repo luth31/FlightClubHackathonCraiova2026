@@ -1,4 +1,5 @@
-from contextlib import asynccontextmanager
+import asyncio
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from fastapi import FastAPI,Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,7 +20,11 @@ from app.people.router import router as people_router
 from app.exchange.router import router as exchange_router
 from app.suppliers.router import router as suppliers_router
 from app.tasks.router import router as tasks_router
+from app.renewals.router import router as renewals_router
+from app.renewals import service as renewal_service
 from app.reports.router import router as reports_router
+from app.equipment.router import router as equipment_router
+from app.workspace.router import router as workspace_router
 
 @asynccontextmanager
 async def lifespan(app):
@@ -30,7 +35,14 @@ async def lifespan(app):
     config=Config(str(Path(__file__).resolve().parents[1]/'alembic.ini'))
     command.upgrade(config,'head')
     seed()
-    yield
+    await asyncio.to_thread(renewal_service.sync_all)
+    renewal_monitor = asyncio.create_task(renewal_service.monitor())
+    try:
+        yield
+    finally:
+        renewal_monitor.cancel()
+        with suppress(asyncio.CancelledError):
+            await renewal_monitor
 
 app=FastAPI(title='AeroDesk API',version='0.1.0',description='Local demonstration workspace. Synthetic airport documents; session-based access control.',lifespan=lifespan)
 app.add_middleware(CORSMiddleware,allow_origins=settings.cors_origins,allow_credentials=True,allow_methods=['GET','POST','PATCH','DELETE','OPTIONS'],allow_headers=['Content-Type'])
@@ -50,7 +62,7 @@ async def security_headers(request: Request,call_next):
     response.headers['Cache-Control']='no-store'
     return response
 
-for router in (auth_router,identity_router,documents_router,contracts_router,sharing_router,assistant_router,people_router,exchange_router,suppliers_router,tasks_router,reports_router):
+for router in (auth_router,identity_router,documents_router,contracts_router,sharing_router,assistant_router,people_router,exchange_router,suppliers_router,tasks_router,renewals_router,reports_router,equipment_router,workspace_router):
     app.include_router(router)
 
 @app.get('/api/health')

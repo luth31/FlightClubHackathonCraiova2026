@@ -27,6 +27,7 @@ import {
 } from "@/components/ui";
 import { ShareDialog } from "@/features/sharing";
 import { date, time, money, actionLabel } from "@/utils/format";
+import { readableText } from "@/utils/text";
 import type { DocumentRecord, User } from "@/types";
 export function DocumentDetail({
   id,
@@ -34,12 +35,14 @@ export function DocumentDetail({
   onChanged,
   notify,
   user,
+  onAsk,
 }: {
   id: string;
   onClose: () => void;
   onChanged: () => void;
   notify: (s: string) => void;
   user: User;
+  onAsk?: (id: string) => void;
 }) {
   const [doc, setDoc] = useState<DocumentRecord>(),
     [error, setError] = useState(""),
@@ -191,15 +194,15 @@ export function DocumentDetail({
       ) : (
         <>
           <div className="detail-heading">
-            <FileIcon category={doc.category} large />
+            <FileIcon category={readableText(doc.category)} large />
             <div>
               <div className="detail-kicker">
-                {doc.number}
+                {readableText(doc.number)}
                 <span>·</span>
-                {doc.category}
+                {readableText(doc.category)}
                 <span>·</span>Versiunea {doc.version}
               </div>
-              <h1>{doc.title}</h1>
+              <h1>{readableText(doc.title)}</h1>
             </div>
             <Status value={doc.status} />
           </div>
@@ -215,9 +218,10 @@ export function DocumentDetail({
                 } as Record<string, string>
               )[doc.confidentiality || "internal"] || doc.confidentiality}
               <span className="meta-dot">·</span>
-              {doc.department}
+              {readableText(doc.department)}
             </span>
             <div>
+              {onAsk && <button className="button secondary small-button" onClick={() => onAsk(doc.id)}>Întreabă despre acest document</button>}
               <button
                 className="button secondary small-button"
                 onClick={async () => {
@@ -258,8 +262,8 @@ export function DocumentDetail({
           <div className="detail-layout">
             <div className="pdf-panel">
               <div className="pdf-toolbar">
-                <FileIcon category={doc.category} />
-                <span>{doc.filename || `${doc.number}.pdf`}</span>
+                <FileIcon category={readableText(doc.category)} />
+                <span>{readableText(doc.filename || `${doc.number}.pdf`)}</span>
                 <a
                   className="icon-button"
                   href={fileUrl(`${doc.file_url}?version=${doc.version}`)}
@@ -271,7 +275,7 @@ export function DocumentDetail({
                 </a>
               </div>
               <div className="mobile-pdf-open">
-                <FileIcon category={doc.category} large />
+                <FileIcon category={readableText(doc.category)} large />
                 <strong>Document PDF · versiunea {doc.version}</strong>
                 <a
                   className="button secondary"
@@ -285,7 +289,7 @@ export function DocumentDetail({
               </div>
               <iframe
                 key={`${doc.id}:${doc.version}:${doc.status}`}
-                title={`PDF: ${doc.title} · versiunea ${doc.version}`}
+                title={`PDF: ${readableText(doc.title)} · versiunea ${doc.version}`}
                 src={`${fileUrl(`${doc.file_url}?version=${doc.version}`)}#toolbar=1&navpanes=0&view=FitH`}
               />
             </div>
@@ -333,7 +337,7 @@ export function DocumentDetail({
                           <label className="field">
                             Titlu
                             <input
-                              value={fields.title}
+                              value={readableText(fields.title)}
                               onChange={(e) =>
                                 setFields({ ...fields, title: e.target.value })
                               }
@@ -342,7 +346,7 @@ export function DocumentDetail({
                           <label className="field">
                             Furnizor
                             <input
-                              value={fields.supplier}
+                              value={readableText(fields.supplier)}
                               onChange={(e) =>
                                 setFields({
                                   ...fields,
@@ -391,7 +395,7 @@ export function DocumentDetail({
                             Rezumat
                             <textarea
                               rows={4}
-                              value={fields.summary}
+                              value={readableText(fields.summary)}
                               onInput={(e) =>
                                 setFields({
                                   ...fields,
@@ -427,20 +431,20 @@ export function DocumentDetail({
                           <dl className="metadata-list">
                             <div>
                               <dt>Număr de înregistrare</dt>
-                              <dd>{doc.number}</dd>
+                              <dd>{readableText(doc.number)}</dd>
                             </div>
                             <div>
                               <dt>Departament</dt>
-                              <dd>{doc.department}</dd>
+                              <dd>{readableText(doc.department)}</dd>
                             </div>
                             <div>
                               <dt>Responsabil</dt>
-                              <dd>{doc.owner || "Echipa " + doc.department}</dd>
+                              <dd>{readableText(doc.owner || "Echipa " + doc.department)}</dd>
                             </div>
                             {doc.supplier && (
                               <div>
                                 <dt>Furnizor / partener</dt>
-                                <dd>{doc.supplier}</dd>
+                                <dd>{readableText(doc.supplier)}</dd>
                               </div>
                             )}
                             <div>
@@ -471,18 +475,18 @@ export function DocumentDetail({
                             <div className="doc-summary">
                               <h2>Pe scurt</h2>
                               <p>
-                                {doc.summary.startsWith(
+                                {readableText(doc.summary).startsWith(
                                   "Document încărcat. Verifică informațiile",
                                 )
                                   ? "Document introdus în registru."
-                                  : doc.summary}
+                                  : readableText(doc.summary)}
                               </p>
                             </div>
                           )}
                           {doc.tags?.length > 0 && (
                             <div className="tags">
                               {doc.tags.map((t) => (
-                                <span key={t}>{t}</span>
+                                <span key={t}>{readableText(t)}</span>
                               ))}
                             </div>
                           )}
@@ -515,7 +519,7 @@ export function DocumentDetail({
                                     )[e.field] || e.field}{" "}
                                     · pagina {e.page}
                                   </strong>
-                                  <p>„{e.excerpt}”</p>
+                                  <p>„{readableText(e.excerpt)}”</p>
                                 </div>
                               ))}
                             </details>
@@ -566,10 +570,10 @@ export function DocumentDetail({
                               )}
                             </span>
                             <div>
-                              <strong>{step.label}</strong>
+                              <strong>{readableText(step.label)}</strong>
                               {step.actor && (
                                 <small>
-                                  {step.actor}
+                                  {readableText(step.actor)}
                                   {step.at ? ` · ${date(step.at)}` : ""}
                                 </small>
                               )}
@@ -617,7 +621,7 @@ export function DocumentDetail({
                           <p>
                             {verification.signer === user.id
                               ? user.name
-                              : verification.signer || "Semnatar demo"}
+                              : readableText(verification.signer || "Semnatar demo")}
                           </p>
                           <small>
                             Certificat demonstrativ, nu semnătură calificată.
@@ -694,13 +698,13 @@ export function DocumentDetail({
                             <span className="history-dot" />
                             <div>
                               <strong>
-                                {actionLabel[a.action] || a.action}
+                                {readableText(actionLabel[a.action] || a.action)}
                               </strong>
                               <small>
-                                {a.actor} · {time(a.created_at)}
+                                {readableText(a.actor)} · {time(a.created_at)}
                               </small>
                               {typeof a.detail === "string" && a.detail && (
-                                <p>{a.detail}</p>
+                                <p>{readableText(a.detail)}</p>
                               )}
                             </div>
                           </div>
@@ -716,7 +720,7 @@ export function DocumentDetail({
                     <div className="document-task-owner">
                       <span>
                         Responsabil:{" "}
-                        <strong>{doc.workflow.task.assignee}</strong>
+                        <strong>{readableText(doc.workflow.task.assignee)}</strong>
                       </span>
                       <small>Termen: {date(doc.workflow.task.due_date)}</small>
                       <a href="#approvals">
@@ -832,10 +836,10 @@ export function DocumentDetail({
                         key={rel.id}
                         href={`#document/${encodeURIComponent(rel.id)}`}
                       >
-                        <FileIcon category={rel.category} />
+                        <FileIcon category={readableText(rel.category)} />
                         <span>
-                          <strong>{rel.title}</strong>
-                          <small>{rel.number}</small>
+                          <strong>{readableText(rel.title)}</strong>
+                          <small>{readableText(rel.number)}</small>
                         </span>
                         <ChevronRight size={14} />
                       </a>

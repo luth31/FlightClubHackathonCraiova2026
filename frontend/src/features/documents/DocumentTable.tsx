@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { FileIcon, Status, Empty } from "@/components/ui";
 import { date } from "@/utils/format";
+import { readableText } from "@/utils/text";
 import type { DocumentRecord } from "@/types";
 export function DocumentTable({
   documents,
@@ -31,19 +32,19 @@ export function DocumentTable({
             <tr key={d.id}>
               <td>
                 <button className="document-cell" onClick={() => onOpen(d.id)}>
-                  <FileIcon category={d.category} />
+                  <FileIcon category={readableText(d.category)} />
                   <span>
-                    <strong>{d.title}</strong>
+                    <strong>{readableText(d.title)}</strong>
                     <small>
-                      {d.number} <span className="meta-dot">·</span>{" "}
-                      {d.category}
+                      {readableText(d.number)} <span className="meta-dot">·</span>{" "}
+                      {readableText(d.category)}
                     </small>
                   </span>
                 </button>
               </td>
               {!compact && (
                 <td>
-                  <span className="department-name">{d.department}</span>
+                  <span className="department-name">{readableText(d.department)}</span>
                 </td>
               )}
               <td>
@@ -55,7 +56,7 @@ export function DocumentTable({
               <td>
                 <button
                   className="row-open"
-                  aria-label={`Deschide ${d.title}`}
+                  aria-label={`Deschide ${readableText(d.title)}`}
                   onClick={() => onOpen(d.id)}
                 >
                   <ArrowUpRight size={17} />

@@ -1,0 +1,147 @@
+/* The selected navy/orange identity, scoped to the brand and entry page. */
+.brand.flyleaf-brand {
+  display: block;
+  width: min(100%, 310px);
+  margin: 0;
+}
+.flyleaf-brand img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sidebar .flyleaf-brand {
+  width: calc(100% - 18px);
+  margin: -12px 9px 0;
+}
+.login-page {
+  --forest: #103f6c;
+  --forest-dark: #0b3156;
+  background: #fff;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+}
+.login-story {
+  background: #f2f6fa;
+  color: #103f6c;
+  padding: 36px clamp(28px, 4vw, 64px);
+}
+.login-story-content {
+  padding: 40px 0 110px;
+}
+.login-story .eyebrow {
+  color: #536d85;
+  font-size: 10px;
+  letter-spacing: 1.7px;
+  line-height: 1.7;
+  margin-bottom: 22px;
+}
+.login-story-content h1 {
+  color: #103f6c;
+  font-size: clamp(40px, 4.3vw, 66px);
+  font-weight: 600;
+  letter-spacing: -2.5px;
+  line-height: 1.12;
+}
+.login-story-content h1 em {
+  color: #b94f10;
+}
+.login-story-content p {
+  color: #4d657d;
+  font-size: 15px;
+  line-height: 1.8;
+  margin-top: 24px;
+}
+.login-benefits {
+  gap: 12px 20px;
+  margin-top: 28px;
+}
+.login-benefits span {
+  color: #3e5a75;
+  font-size: 11px;
+}
+.login-benefits svg {
+  color: #b94f10;
+}
+.login-name-story {
+  max-width: 440px;
+  margin-top: 30px;
+}
+.login-name-story summary {
+  width: fit-content;
+  cursor: pointer;
+  color: #103f6c;
+  font-size: 12px;
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+.login-name-story summary:hover {
+  text-decoration: underline;
+}
+.login-name-story p {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.runway-art {
+  color: #c5d5e5;
+  pointer-events: none;
+}
+.login-footer {
+  color: #526b83;
+}
+.login-card {
+  max-width: 370px;
+}
+.login-airport {
+  color: #103f6c;
+  background: #edf3f9;
+}
+.login-card > .eyebrow,
+.login-card > p,
+.login-card .field {
+  color: #53687c;
+}
+.login-card h2 {
+  color: #103f6c;
+}
+.login-card .field select {
+  color: #28445f;
+  border-color: #c8d5e1;
+}
+.login-button {
+  font-size: 12px;
+  gap: 12px;
+  min-height: 48px;
+}
+.login-demo-note {
+  color: #53687c;
+  border-color: #dfe7ef;
+}
+.login-demo-note strong {
+  color: #365570;
+}
+.login-copyright {
+  color: #607387;
+  text-align: center;
+  padding: 0 16px;
+}
+.login-page :is(a, button, select, summary):focus-visible {
+  outline: 2px solid #103f6c;
+  outline-offset: 4px;
+}
+@media (max-width: 1000px) and (min-width: 801px) {
+  .login-form-side { padding: 40px 28px; }
+}
+@media (max-width: 800px) {
+  .login-page { grid-template-columns: minmax(0, 1fr); }
+  .login-story { padding: 24px 28px 28px; }
+  .login-story .flyleaf-brand { width: 220px; }
+  .login-story-content { padding: 28px 0 0; }
+  .login-story-content h1 { font-size: clamp(36px, 6.5vw, 48px); letter-spacing: -1.5px; }
+  .login-story-content h1 br { display: block; }
+  .login-story-content h1 em { display: inline; }
+  .login-story-content p { font-size: 14px; margin-top: 18px; }
+  .login-name-story { margin-top: 20px; }
+  .login-name-story p { font-size: 12px; }
+  .login-form-side { padding: 36px 28px 78px; }
+  .login-card > p { font-size: 13px; }
+}

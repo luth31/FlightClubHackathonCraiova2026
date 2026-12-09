@@ -41,14 +41,20 @@ export function ApprovalsPage({
   onOpen,
   revision,
   notify,
+  embedded = false,
+  initialFilter = "all",
+  onlyApprovals = false,
 }: {
   onOpen: (id: string) => void;
   revision: number;
   notify: (message: string) => void;
+  embedded?: boolean;
+  initialFilter?: string;
+  onlyApprovals?: boolean;
 }) {
   const [data, setData] = useState<AssignedTask[]>(),
     [error, setError] = useState(""),
-    [filter, setFilter] = useState("all"),
+    [filter, setFilter] = useState(initialFilter),
     [selected, setSelected] = useState<AssignedTask>(),
     [refresh, setRefresh] = useState(0),
     [busy, setBusy] = useState(false),
@@ -58,7 +64,7 @@ export function ApprovalsPage({
     api<{ items: AssignedTask[] }>("/tasks")
       .then((v) => {
         if (active) {
-          setData(v.items);
+          setData(onlyApprovals ? v.items.filter(t => t.type === 'approval') : v.items);
           setError("");
         }
       })
@@ -68,7 +74,7 @@ export function ApprovalsPage({
     return () => {
       active = false;
     };
-  }, [revision, refresh]);
+  }, [revision, refresh, onlyApprovals]);
   const items = data?.filter(
     (t) =>
       filter === "all" ||
@@ -106,7 +112,7 @@ export function ApprovalsPage({
       <div className="page-heading">
         <div>
           <div className="eyebrow">URMĂTORUL PAS ÎNCEPE CU TINE</div>
-          <h1>Aprobări</h1>
+          {embedded ? <h2>De aprobat de mine</h2> : <h1>Aprobări</h1>}
           <p>Responsabili clari. Documentele merg înainte, pas cu pas.</p>
         </div>
         <span className="heading-pill">

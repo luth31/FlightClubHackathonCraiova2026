@@ -13,16 +13,20 @@ export function DocumentLibrary({
   notify,
   initialFilter = "",
   revision,
+  preferredView,
+  onViewChange,
 }: {
   onOpen: (id: string) => void;
   onUpload: () => void;
   notify: (s: string) => void;
   initialFilter?: string;
   revision: number;
+  preferredView?: LibraryView;
+  onViewChange?: (view: LibraryView) => void;
 }) {
   const caseStorageKey = `aerodesk-document-case:${getIdentity()}`;
   const [view, setView] = useState<LibraryView>(
-    () => sessionStorage.getItem("aerodesk-document-view") === "flow" ? "flow" : "list",
+    () => preferredView || (sessionStorage.getItem("aerodesk-document-view") === "flow" ? "flow" : "list"),
   ),
     [query, setQuery] = useState(""),
     [status, setStatus] = useState(initialFilter),
@@ -39,6 +43,7 @@ export function DocumentLibrary({
     [reload, setReload] = useState(0);
 
   const changeView = (next: LibraryView) => {
+    onViewChange?.(next);
     setView(next);
     sessionStorage.setItem("aerodesk-document-view", next);
   };
