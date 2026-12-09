@@ -1,3 +1,4 @@
+import {t,useLanguage} from '@/i18n';
 import { useEffect, useState, useRef } from "react";
 import { UploadCloud, FileText, Check, LoaderCircle } from "lucide-react";
 import { Modal, ErrorMessage } from "@/components/ui";
@@ -12,6 +13,7 @@ export function UploadDialog({
   onCreated: (d: DocumentRecord) => void;
   user: User;
 }) {
+  useLanguage();
   const [file, setFile] = useState<File>(),
     [title, setTitle] = useState(""),
     [category, setCategory] = useState(
@@ -78,8 +80,8 @@ export function UploadDialog({
   }
   return (
     <Modal
-      title="Adaugă document"
-      subtitle="PDF · maximum 25 MB"
+      title={t("Adaugă document")}
+      subtitle={t("PDF · maximum 25 MB")}
       onClose={onClose}
     >
       <form onSubmit={submit} className="modal-body">
@@ -88,7 +90,7 @@ export function UploadDialog({
           type="file"
           accept="application/pdf,.pdf"
           className="sr-only"
-          aria-label="Fișier PDF"
+          aria-label={t("Fișier PDF")}
           onChange={(e) => choose(e.target.files?.[0])}
         />
         <button
@@ -111,32 +113,28 @@ export function UploadDialog({
               <FileText size={30} />
               <strong>{file.name}</strong>
               <span>
-                {(file.size / 1024).toFixed(0)} KB · Apasă pentru a schimba
-                fișierul
-              </span>
+                {(file.size / 1024).toFixed(0)} {t("KB · Apasă pentru a schimba fișierul")}</span>
               <Check className="file-check" size={19} />
             </>
           ) : (
             <>
               <UploadCloud size={32} />
-              <strong>Trage un PDF aici sau alege fișierul</strong>
-              <span>Alege fișierul de pe dispozitiv</span>
+              <strong>{t("Trage un PDF aici sau alege fișierul")}</strong>
+              <span>{t("Alege fișierul de pe dispozitiv")}</span>
             </>
           )}
         </button>
         <label className="field">
-          Titlu document
-          <input
+          {t("Titlu document")}<input
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Ex. Contract mentenanță echipamente"
+            placeholder={t("Ex. Contract mentenanță echipamente")}
           />
         </label>
         <div className="form-grid">
           <label className="field">
-            Tip document
-            <select
+            {t("Tip document")}<select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
             >
@@ -162,13 +160,12 @@ export function UploadDialog({
                     "Instruire",
                   ]
               ).map((c) => (
-                <option key={c}>{c}</option>
+                <option key={c} value={c}>{c}</option>
               ))}
             </select>
           </label>
           <label className="field">
-            Departament
-            <select
+            {t("Departament")}<select
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
             >
@@ -185,26 +182,24 @@ export function UploadDialog({
                       "Conformitate",
                     ].filter(d => d !== 'Resurse umane' && (user.roles.includes('director') || d === (user.business_area || user.department)))
               ).map((d) => (
-                <option key={d}>{d}</option>
+                <option key={d} value={d}>{d}</option>
               ))}
             </select>
           </label>
         </div>
         <p className="quiet-note">
-          Se salvează ca ciornă. Verifici informațiile înainte de aprobare.
-        </p>
+          {t("Se salvează ca ciornă. Verifici informațiile înainte de aprobare.")}</p>
         {error && <ErrorMessage message={error} />}
         <div className="modal-footer">
           <button type="button" className="button secondary" onClick={onClose}>
-            Renunță
-          </button>
+            {t("Renunță")}</button>
           <button className="button primary" disabled={!file || busy}>
             {busy ? (
               <LoaderCircle size={17} className="spin" />
             ) : (
               <UploadCloud size={17} />
             )}{" "}
-            {busy ? "Se încarcă…" : "Înregistrează documentul"}
+            {busy ? t("Se încarcă…") : t("Înregistrează documentul")}
           </button>
         </div>
       </form>
